@@ -1,3 +1,3 @@
 ## PROYECTO VOZ VISIBLE
 
-#Deniss Felipe Diaz Delgado
+Deniss Felipe Diaz Delgado
