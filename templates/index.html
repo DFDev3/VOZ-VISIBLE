@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VOZ VISIBLE - Traducción de Lengua de Señas</title>
+    <style>
+      :root {
+        --font-size: 14px;
+        --background: #ffffff;
+        --foreground: #262626;
+        --card: #ffffff;
+        --card-foreground: #262626;
+        --primary: #030213;
+        --primary-foreground: #ffffff;
+        --secondary: #f5f5f5;
+        --secondary-foreground: #030213;
+        --muted: #ececf0;
+        --muted-foreground: #717182;
+        --border: rgba(0, 0, 0, 0.1);
+        --radius: 0.625rem;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        font-size: var(--font-size);
+        background: linear-gradient(135deg, #dbeafe 0%, #ffffff 50%, #faf5ff 100%);
+        color: var(--foreground);
+        min-height: 100vh;
+      }
+      .header { border-bottom: 1px solid var(--border); background: rgba(255,255,255,0.8); backdrop-filter: blur(12px); }
+      .header-container { max-width: 1200px; margin: 0 auto; padding: 1.5rem; display: flex; align-items: center; gap: .75rem; }
+      .header-icon { padding: .5rem; border-radius: .75rem; background: linear-gradient(135deg, #2563eb, #9333ea); display: flex; align-items: center; justify-content: center; }
+      .icon { width: 1.5rem; height: 1.5rem; color: white; }
+      .header-text h1 { font-size: 1.5rem; font-weight: 700; color: #111827; margin-bottom: .25rem; }
+      .header-text p { font-size: .875rem; color: #6b7280; }
+      .main-content { max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem; }
+      .grid { display: grid; grid-template-columns: 1fr; gap: 2rem; }
+      @media (min-width: 1024px) { .grid { grid-template-columns: 1fr 1fr; } }
+      .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+              box-shadow: 0 1px 3px rgba(0,0,0,.1), 0 1px 2px -1px rgba(0,0,0,.1); padding: 1.5rem; }
+      .camera-card { border: 2px dashed #d1d5db; transition: border-color .3s; }
+      .camera-card:hover { border-color: #60a5fa; }
+      .card-header { display: flex; align-items: center; gap: .5rem; margin-bottom: 1rem; }
+      .card-title { font-size: 1.125rem; font-weight: 600; color: #111827; }
+      .badge { font-size: .75rem; font-weight: 500; padding: .25rem .75rem; border-radius: 9999px; margin-left: auto; }
+      .badge-recording { background: #dc2626; color: #fff; animation: pulse 2s infinite; }
+      .badge-secondary { background: var(--secondary); color: var(--secondary-foreground); }
+      .camera-feed { aspect-ratio: 16/9; background: #111827; border-radius: .5rem; margin-bottom: 1rem; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+      #videoStream { width: 100%; height: 100%; object-fit: contain; display: block; }
+      .results-area { min-height: 300px; background: #f9fafb; border-radius: .5rem; padding: 1rem; border: 2px solid #f3f4f6; }
+      .results-content { width: 100%; }
+      .result-item { background: #fff; border-radius: .5rem; padding: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); border: 1px solid var(--border); }
+      .result-text { font-size: 1.125rem; line-height: 1.75; color: #111827; margin-bottom: .75rem; }
+      .result-meta { display: flex; justify-content: space-between; align-items: center; padding-top: .75rem; border-top: 1px solid var(--border); }
+      .result-time { font-size: .75rem; color: #6b7280; }
+      .live-indicator { display: flex; align-items: center; gap: .25rem; }
+      .live-dot { width: .5rem; height: .5rem; background: #10b981; border-radius: 50%; }
+      .live-text { font-size: .75rem; color: #4b5563; }
+      .log-list { margin-top: 1rem; max-height: 220px; overflow: auto; display: grid; gap: .5rem; }
+      .log-item { background: #fff; border: 1px solid var(--border); border-radius: .5rem; padding: .5rem .75rem; display: flex; justify-content: space-between; align-items: center; }
+      @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+    </style>
+  </head>
+  <body>
+    <!-- Header -->
+    <header class="header">
+      <div class="header-container">
+        <div class="header-icon">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="13,2 3,14 12,14 11,22 21,10 12,10 13,2"></polygon>
+          </svg>
+        </div>
+        <div class="header-text">
+          <h1>SignSpeak AI</h1>
+          <p>Neural Network Sign Language Translation</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div class="grid">
+        <!-- Camera -->
+        <div class="card camera-card">
+          <div class="card-header">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2">
+              <path d="M14.5,4h-5L7,7H4A2,2 0 0,0 2,9V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V9A2,2 0 0,0 20,7H17L14.5,4Z"></path>
+              <circle cx="12" cy="13" r="3"></circle>
+            </svg>
+            <h2 class="card-title">Camera Feed</h2>
+            <span class="badge badge-recording" id="recordingBadge">Live</span>
+          </div>
+
+          <div class="camera-feed">
+            <img id="videoStream" alt="Camera stream" src="{{ url_for('video_feed') }}" />
+          </div>
+        </div>
+
+        <!-- Results -->
+        <div class="card">
+          <div class="card-header">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#9333ea" stroke-width="2">
+              <polyline points="4,7 4,4 20,4 20,7"></polyline>
+              <line x1="9" y1="20" x2="15" y2="20"></line>
+              <line x1="12" y1="4" x2="12" y2="20"></line>
+            </svg>
+            <h2 class="card-title">Translation Results</h2>
+          </div>
+
+          <div class="results-area">
+            <div class="results-content">
+              <div class="result-item">
+                <p class="result-text" id="translatedText">—</p>
+                <div class="result-meta">
+                  <span class="result-time" id="resultTime">Waiting…</span>
+                  <div class="live-indicator">
+                    <div class="live-dot"></div>
+                    <span class="live-text">Live</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Word-by-word log -->
+              <div class="log-list" id="logList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      async function fetchPrediction() {
+        try {
+          const res = await fetch("/prediction");
+          if (!res.ok) return;
+          const data = await res.json();
+          const text = data.text || "—";
+          const time = new Date().toLocaleTimeString();
+
+          document.getElementById("translatedText").textContent = text;
+          document.getElementById("resultTime").textContent = time;
+
+          if (text !== "—") {
+            const log = document.getElementById("logList");
+            const item = document.createElement("div");
+            item.className = "log-item";
+            item.innerHTML = `<span>${text}</span><span>${time}</span>`;
+            log.prepend(item);
+          }
+        } catch (e) {
+          console.error("Prediction fetch failed", e);
+        }
+      }
+
+      setInterval(fetchPrediction, 2000); // poll every 2s
+    </script>
+  </body>
+</html>
